@@ -1,8 +1,27 @@
 INTRODUCTION
 ============
-openchronos-ng-elf - https://github.com/BenjaminSoelberg/openchronos-ng-elf
+
+Origin: [https://github.com/BenjaminSoelberg/openchronos-ng-elf](https://github.com/BenjaminSoelberg/openchronos-ng-elf)
+
+Latest build status on Circle CI : [![Circle CI](https://circleci.com/gh/BenjaminSoelberg/openchronos-ng-elf.svg?style=svg)](https://circleci.com/gh/BenjaminSoelberg/openchronos-ng-elf)
+
+Releases and snapshot, including firmware can be found here : [https://github.com/BenjaminSoelberg/openchronos-ng-elf/releases](https://github.com/BenjaminSoelberg/openchronos-ng-elf/releases)
 
 Modular opensource firmware for the TI eZ430 Chronos.
+
+openchronos-ng is a major rework of openchronos. Compared to openchronos it has the following features:
+
+* system message bus for system<->module communication.
+* hardware RTC timekeeping (no more clock inaccuracy).
+* rework of timer and ports drivers.
+* implementation of a module system (drop in applications).
+* rework of the display routines.
+* rework of the menu system.
+
+The firmware code is also conceptually simpler and smaller which leaves room for more modules (applications).
+
+This repository is a fork of (seems unmaintained) :
+[http://sourceforge.net/projects/openchronos-ng/](http://sourceforge.net/projects/openchronos-ng)
 
 INSTALLATION
 ============
@@ -12,6 +31,14 @@ Linux/Ubuntu 64 bit installation preparation
 If you are running on a 64 bit Ubuntu system you need to install some packages first:
 
 ```sudo apt-get install lib32z1 lib32ncurses5 lib32stdc++6 python-urwid```
+
+
+Linux/Fedora 64 bit installation preparation
+---------------------------------------------
+If you are running on a 64 bit Fedora system you need to install some packages first:
+
+```sudo dnf install ncurses-libs.i686 zlib.i686 libstdc++.i686 python-urwid```
+
 
 Compiler and debugger installation
 ----------------------------------
@@ -48,6 +75,12 @@ Install the following support packages from TI in order to be able to download n
 
 Linux: [http://www.ti.com/lit/zip/slac388](http://www.ti.com/lit/zip/slac388)
 
+```
+unzip slac388c.zip
+chmod +x Chronos-Setup
+./Chronos-Setup
+```
+
 Windows:[http://www.ti.com/lit/zip/slac341](http://www.ti.com/lit/zip/slac341)
 
 
@@ -64,40 +97,66 @@ cd openchronos-ng-elf
 make config
 ```
 
-Deselect anything saying Experimental, **very important as they don't compile yet**
+Deselect anything saying *EXPERIMENTAL* as they are not fully functioning.
 
-Build with:
+Build with:<br>
 ```make clean && make```
 
-The newly build firmware is in the binary file *openchronos.elf*
+The newly build firmware is in the binary file *openchronos.elf* and intel format in *openchronos.txt*
+
+Boot Menu
+------------------------------------
+In openchronos-ng, the watch no longer boots directly into the clock firmware.
+
+To enter the BOOT menu you can either:
+* Use the Reset menu
+* Reinsert the battery
+
+If the display shows BOOT you have successfully reset the watch and are now in the boot menu.
+Press the backlight button to enter the wireless flash updater (RFBSL). Any other button will run the watch firmware.
 
 Flashing the firmware using mspdebug
 ---------------------------------------
-Connect the watch module to the USB FET.
+1) Connect the internal watch module to the USB FET module
 
-Program it using mspdebug:
-```mspdebug rf2500 prog openchronos.elf```
+2) Program it using mspdebug<br>
+```make usb-install```
 
-Disconnect the watch module and the watch should display BOOT.
-Press any button except the backlight and you should be up and running the new firmware.
+3) Disconnect the watch module and the watch should display BOOT<br>
+Press any button except the backlight and you should be up and running the new firmware
 
+*Please note that this method is slow but very useful if flashing over wireless fails.*
 
-Boot Menu & RFBSL (flashing over RF)
+Flashing the firmware using wireless (RFBSL)
 ------------------------------------
+1) Connect the USB CC11x1 module
 
-In openchronos-ng, the watch no longer boots directly into the
-main menu anymore. When the watch is reset (or you put the battery
-for the first time), you have the choice to either enter flash mode
-(press # button) or continue into main menu (press any other button).
+2) Reset the watch using the menu or reinserting the battery
 
-Use the TI software to flash using RF (use *openchronos.txt*).
+3) Program it using ChronosTool.py (Note that sudo might be required. Also repeat this step if it fails)<br>
+```sudo make install```
 
-Usefull links
+4) Press Enter
+
+5) Enter RFBSL by pressing the backlight button on the watch
+
+6) Press any button except the backlight and you should be up and running the new firmware.
+
+Please note:<br>
+* RFBSL seems to fail a lot on some MacBooks (mine is a MacBook Pro Retina 2012)
+* RFBSL seems to fail a lot for some if the watch battery is below 93%
+
+Useful links
 -------------
 
 If you need to reinstall the original firmware you can download a flash tool here (using windows XP):
 
 [http://www.bm-innovations.com/index.php/ez430-chronos](http://www.bm-innovations.com/index.php/ez430-chronos)
+
+If you are on windows 7/8/10 and wish to update the watch via bm-innovations Flash tool then download the FET drivers 
+(MSP430Drivers-1_00_00_01-windows-installer.exe	confirmed working on Win10) from:
+
+[http://software-dl.ti.com/msp430/msp430_public_sw/mcu/msp430/MSP430_FET_Drivers/latest/index_FDS.html](http://software-dl.ti.com/msp430/msp430_public_sw/mcu/msp430/MSP430_FET_Drivers/latest/index_FDS.html)
 
 Data sheet for the CC430F6137 used in the watch:
 
